@@ -3,32 +3,32 @@
 ## 1. 目前檔案架構
 - `AGENTS.md`：專案通用開發與雙 Agent 協作規範（已升級至 Codex 斷網相容新版並對齊第 7 節通用材料力學／航太撞擊模擬定位）。
 - `PROGRESS.md`：本專案動態進度、檔案架構與活躍文件導航。
-- `HANDOFF.md`：跨 Agent 任務交接單（目前狀態：`TODO`，重新派發 Phase 1 通用熱力耦合 MLS-MPM 物理核心給角色 B）。
+- `HANDOFF.md`：跨 Agent 任務交接單（目前狀態：`IDLE`；Phase 1 物理引擎核心已由角色 A 直接完成）。
 - `PLAN_STRIKESIM.md`：【臨時規劃檔】記錄 2D 熱力耦合 MLS-MPM 物理模擬器完整規格與四階段開發路線。
 - `.github/workflows/deploy.yml`：僅於 `main` 分支觸發之 GitHub Pages 靜態建置與部署工作流程。
 - `package.json` / `package-lock.json` / `tsconfig.json` / `vite.config.ts` / `vitest.config.ts`：Vite + React + TS + Vitest 建置與離線測試設定。
-- `src/shared/`（角色 A 鎖定契約，角色 B 唯讀）：
-  - `types.ts`：SI 單位、材質、向量幾何（含 `tapered_rod`）、接合模式、場景設定、緊湊 `FrameData` 與 `TelemetrySnapshot` 型別。
-  - `materials.ts`：第一版 13 種內建真實 SI 工程、航太與地質材質庫與檢核工具。
-  - `geometry.ts`：前後端共用向量圖元點內判斷、超橢圓漸縮曲線、`subtract` 挖空、包圍盒與瞄準運算。
-  - `engineContract.ts`：`ISimulationEngine`、`recordSimulation` 與 Web Worker 通訊協定。
-  - `serialization.ts`：單物件（`.strikesim-obj.json`）與全局場景（`.strikesim-scene.json`）自包含 JSON 序列化與驗證。
-  - `presets.ts`：10 組內建工程／航太藍圖與 4 個開箱預設物理場景（60° 複合板、100 km/s Whipple 太空防盾、重力落體緩衝、20 km/s 行星隕石坑熔融）。
-  - `__tests__/shared.test.ts`：共用契約、材質、幾何、雙層存檔與 4 預設場景單元測試（7/7 通過）。
-- `src/main.tsx`、`src/ui/App.tsx`：Phase 0 主線預覽殼層（確保 `npm run build` 與部署常綠；Phase 2 替換為完整深色實驗室介面）。
+- `src/shared/`（鎖定共用契約）：
+  - `types.ts`、`materials.ts`（13 種 SI 工程／航太／地質材質）、`geometry.ts`（向量圖元點內與瞄準數學）、`engineContract.ts`、`serialization.ts`（單物件＋全局場景自包含存檔）、`presets.ts`（10 組藍圖＋4 組預設實驗）、`__tests__/shared.test.ts`。
+- `src/engine/`（Phase 1 物理核心，純 TS SoA 零配置熱迴圈）：
+  - `rasterizer.ts`：向量幾何離散化、`zIndex` 覆蓋、`subtract` 布林挖空、`anchorMode` 支撐與 `bonding` 接觸群組／接縫強度折減。
+  - `eos.ts`：Mie-Grüneisen 固液高壓衝擊 EOS、拉伸抗拉截斷與汽化膨脹氣態 EOS。
+  - `constitutive.ts`：2D 平面應變共旋偏應力、Johnson-Cook 彈塑性熱軟化、von Mises 回映與脆性／延性損傷。
+  - `thermal.ts`：焓法（Enthalpy Method）熔化／汽化潛熱平台、von Neumann-Richtmyer 衝擊人工黏性與黑體輻射散熱。
+  - `solver.ts`：2D 熱力耦合 MLS-MPM 主求解器、4 槽成對動量守恆多體滑動摩擦防沾黏接觸、守恆型網格熱傳導與自適應 CFL（支援奈秒級 100 km/s 超高速）。
+  - `recorder.ts`、`index.ts`：雙模式（毫秒／超級微秒 `0.1 µs`）錄製器與連續介質遙測入口。
+  - `__tests__/physics.test.ts`：真實物理與 4 組預設場景端對端科學驗證測試。
+- `src/main.tsx`、`src/ui/App.tsx`：Phase 0 主線預覽殼層（Phase 2 將升級為完整深色實驗室 UI 與物件工坊）。
 
 ## 2. 已完成功能
-- 完成需求定案、臨時規劃檔與 Codex 斷網相容雙 Agent 規範升級。
-- **Phase 0 基礎架構、鎖定契約與派單完成（已清理首輪卡關分支並重構為純工程材料力學／航太撞擊定位）**：
-  - 建立並鎖定 Vite + React + TypeScript + Vitest 專案骨架與 `package-lock.json`，以及僅限 `main` 觸發之 GitHub Pages 自動部署 workflow。
-  - 定義並測試通過 `src/shared/**` 全套鎖定契約、13 種工程與航太 SI 材質庫、前後端一致之幾何離散介面、雙層存檔驗證與 4 組預設物理場景。
-  - 刪除先前受限於政策卡關之遠端分支 `backend/physics-core`，重整並派發新版 `HANDOFF.md`（狀態 `TODO`）。
+- **Phase 0**：完成 Vite + React + TS + Vitest 骨架、GitHub Pages 部署隔離與 `src/shared/**` 全套鎖定契約。
+- **Phase 1（物理引擎核心完成並全數通過科學測試）**：
+  - 完成純 TypeScript 零外部依賴、SoA 零堆疊配置之熱力耦合 2D MLS-MPM 連續介質物理引擎。
+  - 通過全部 19 項真實物理與契約測試（向量離散與挖空、無重力動量／動能守恆 < 1%、地球重力加速度誤差 < 3%、焓法熔化與汽化潛熱平台、強化玻璃脆裂與抗拉截斷、60° 斜板偏折防沾黏、100 km/s Whipple 太空防盾奈秒級 CFL 衝擊汽化、20 km/s 花崗岩／純銅隕石坑熔融、重置決定性與取消控制）。
 
 ## 3. 進行中與待辦事項（Next Steps）
-1. **Phase 1（角色 B — 待輸入 `後端開工`）**：於新獨立分支依 `HANDOFF.md` 實作 `src/engine/**` 通用熱力耦合 2D MLS-MPM 物理核心、向量離散化、焓法潛熱相變、脆性／延性損傷、多體接觸與 Vitest 真實物理測試。
-2. **Phase 2（角色 A — 待輸入 `審查並合併`）**：審查並自動合併物理核心分支，清理遠端分支與重置 `HANDOFF.md`，接著實作 Web Worker、WebGL2 五視圖粒子渲染器、深色實驗室 UI、向量幾何物件工坊、瞄準軌跡預覽、時間軸與雙層存檔。
-3. **Phase 3（角色 A）**：4 個預設場景端對端實戰調校、建置驗證、清理 `PLAN_STRIKESIM.md` 並推送上線。
+1. **Phase 2（角色 A）**：建立 Web Worker 零拷貝串接（`src/worker/simWorker.ts`）、WebGL2 五視圖粒子渲染器（材質含高溫發光／溫度黑體輻射／應力雲圖／速度熱圖／相態與損傷）、深色工程實驗室試驗場 UI（拖曳瞄準、軌跡預覽與入射角、時間軸回放精度至 `0.1 µs`、即時遙測圖表）、向量幾何物件工坊、自訂材質編輯器與雙層 JSON 存檔／本地庫。
+2. **Phase 3（角色 A）**：4 個預設場景端對端實測調校、正式建置驗證、清理 `PLAN_STRIKESIM.md` 並推上 `main` 部署。
 
 ## 4. 活躍文件導航
-- `HANDOFF.md`：狀態 **`TODO`** — [HANDOFF.md](HANDOFF.md)（Phase 1：通用熱力耦合 2D MLS-MPM 物理核心，待角色 B 開工）
+- `HANDOFF.md`：狀態 **`IDLE`** — [HANDOFF.md](HANDOFF.md)
 - 執行中臨時規劃檔：[PLAN_STRIKESIM.md](PLAN_STRIKESIM.md)

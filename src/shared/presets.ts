@@ -457,8 +457,8 @@ export const PRESET_SCENES: readonly SceneConfig[] = [
       resolution: 'low',
       particlesPerCell: 4,
       cflNumber: 0.25,
-      totalDuration: 0.06, // 60 ms
-      frameInterval: 0.00075, // 0.75 ms / 幀 -> 80 幀
+      totalDuration: 0.01, // 10 ms（覆蓋 25 m/s 重力落錘撞擊、緩衝壓潰與彈性回彈全程）
+      frameInterval: 0.0002, // 0.2 ms / 幀 -> 50 幀
       ambientTemperature: AMBIENT_TEMPERATURE_DEFAULT,
       enableThermalConduction: true,
       enableRadiationCooling: false,
@@ -470,9 +470,9 @@ export const PRESET_SCENES: readonly SceneConfig[] = [
         blueprintId: 'bp_steel_drop_block',
         label: '重型落錘鋼塊',
         role: 'impactor',
-        position: { x: 0.6, y: 0.36 },
+        position: { x: 0.6, y: 0.315 },
         rotation: 0,
-        velocity: { x: 0, y: -12 },
+        velocity: { x: 0, y: -25 },
         angularVelocity: 0,
         anchorMode: 'none',
         alignToVelocity: false,
