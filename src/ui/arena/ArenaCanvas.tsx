@@ -85,7 +85,7 @@ export function ArenaCanvas({
     (w = size.width, h = size.height) => {
       const padX = 58;
       const padTop = 54;
-      const padBottom = 72;
+      const padBottom = 82;
       const availW = Math.max(100, w - padX * 2);
       const availH = Math.max(100, h - padTop - padBottom);
       const scale = Math.min(availW / scene.domain.width, availH / scene.domain.height);
@@ -510,12 +510,12 @@ export function ArenaCanvas({
             </>
           )}
           {vizMode === 'phase_damage' && (
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', maxWidth: 220 }}>
+            <div style={{ display: 'flex', gap: 8, whiteSpace: 'nowrap' }}>
               <span style={{ color: '#6485a8' }}>● 固態</span>
-              <span style={{ color: '#ef4444' }}>● 斷裂損傷</span>
-              <span style={{ color: '#facc15' }}>● 熔化中</span>
+              <span style={{ color: '#ef4444' }}>● 損傷</span>
+              <span style={{ color: '#facc15' }}>● 熔化</span>
               <span style={{ color: '#fb7185' }}>● 液態</span>
-              <span style={{ color: '#7dd3fc' }}>● 汽化氣雲</span>
+              <span style={{ color: '#7dd3fc' }}>● 汽化</span>
             </div>
           )}
         </div>

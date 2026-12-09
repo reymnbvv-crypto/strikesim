@@ -89,14 +89,52 @@ export function App() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  // Esc 鍵退出點選瞄準
+  // 鍵盤快捷鍵（Esc 退出瞄準、Space 播放／暫停、左右鍵逐幀檢視已錄影格）
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setAimPickActive(false);
+      if (e.key === 'Escape') {
+        setAimPickActive(false);
+        return;
+      }
+      if (workspaceMode !== 'arena' || materialsModalOpen || recordingRef.current) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const isRangeInput = tag === 'INPUT' && (target as HTMLInputElement).type === 'range';
+      if (
+        (tag === 'INPUT' && !isRangeInput) ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (frames.length > 1 && !liveRunningRef.current) {
+          setCurrentFrameIndex((idx) => (idx >= frames.length - 1 ? 0 : idx));
+          setIsReplaying((v) => !v);
+        } else {
+          setIsReplaying(false);
+          setIsLiveRunning((v) => {
+            const next = !v;
+            liveRunningRef.current = next;
+            return next;
+          });
+        }
+      } else if (!isRangeInput && e.key === 'ArrowLeft' && frames.length > 1 && !liveRunningRef.current) {
+        e.preventDefault();
+        setIsReplaying(false);
+        setCurrentFrameIndex((idx) => Math.max(0, idx - 1));
+      } else if (!isRangeInput && e.key === 'ArrowRight' && frames.length > 1 && !liveRunningRef.current) {
+        e.preventDefault();
+        setIsReplaying(false);
+        setCurrentFrameIndex((idx) => Math.min(frames.length - 1, idx + 1));
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [workspaceMode, materialsModalOpen, frames.length]);
 
   // 建立 Web Worker 連線
   useEffect(() => {

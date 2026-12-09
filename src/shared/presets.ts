@@ -356,9 +356,9 @@ export const PRESET_SCENES: readonly SceneConfig[] = [
     simulation: {
       resolution: 'medium',
       particlesPerCell: 4,
-      cflNumber: 0.25,
-      totalDuration: 0.0008, // 0.8 ms
-      frameInterval: 0.00001, // 10 µs / 幀 -> 80 幀
+      cflNumber: 0.28,
+      totalDuration: 0.00072, // 0.72 ms
+      frameInterval: 0.000012, // 12 µs / 幀 -> 60 幀
       ambientTemperature: AMBIENT_TEMPERATURE_DEFAULT,
       enableThermalConduction: true,
       enableRadiationCooling: true,
@@ -454,11 +454,12 @@ export const PRESET_SCENES: readonly SceneConfig[] = [
     gravity: { enabled: true, x: 0, y: -9.81 },
     timeMode: 'standard',
     simulation: {
-      resolution: 'low',
+      resolution: 'custom',
+      gridCellsX: 72,
       particlesPerCell: 4,
-      cflNumber: 0.25,
-      totalDuration: 0.01, // 10 ms（覆蓋 25 m/s 重力落錘撞擊、緩衝壓潰與彈性回彈全程）
-      frameInterval: 0.0002, // 0.2 ms / 幀 -> 50 幀
+      cflNumber: 0.36,
+      totalDuration: 0.0085, // 8.5 ms（覆蓋 25 m/s 重力落錘撞擊、緩衝壓潰與彈性回彈全程）
+      frameInterval: 0.00017, // 0.17 ms / 幀 -> 50 幀
       ambientTemperature: AMBIENT_TEMPERATURE_DEFAULT,
       enableThermalConduction: true,
       enableRadiationCooling: false,

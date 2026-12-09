@@ -572,18 +572,21 @@ export function ArenaInspector({
               <select
                 className="select"
                 value={scene.simulation.resolution}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const nextRes = e.target.value as ResolutionPreset;
                   onUpdateScene({
                     simulation: {
                       ...scene.simulation,
-                      resolution: e.target.value as ResolutionPreset,
+                      resolution: nextRes,
+                      gridCellsX: nextRes === 'custom' ? (scene.simulation.gridCellsX ?? 96) : scene.simulation.gridCellsX,
                     },
-                  })
-                }
+                  });
+                }}
               >
                 <option value="low">輕量即時 (96 格)</option>
                 <option value="medium">標準平衡 (160 格)</option>
                 <option value="high">高精錄製 (240 格)</option>
+                <option value="custom">自訂格數 ({scene.simulation.gridCellsX ?? 96} 格)</option>
               </select>
             </div>
             <div className="field">
@@ -606,6 +609,31 @@ export function ArenaInspector({
               </select>
             </div>
           </div>
+
+          {scene.simulation.resolution === 'custom' && (
+            <div className="field">
+              <label className="field-label">
+                <span>自訂主軸網格數 (40–320)</span>
+                <span className="mono">{scene.simulation.gridCellsX ?? 96}</span>
+              </label>
+              <input
+                type="number"
+                min="40"
+                max="320"
+                step="8"
+                className="input"
+                value={scene.simulation.gridCellsX ?? 96}
+                onChange={(e) =>
+                  onUpdateScene({
+                    simulation: {
+                      ...scene.simulation,
+                      gridCellsX: Math.max(40, Math.min(320, Math.round(Number(e.target.value) || 96))),
+                    },
+                  })
+                }
+              />
+            </div>
+          )}
 
           <div className="field-row">
             <div className="field">
