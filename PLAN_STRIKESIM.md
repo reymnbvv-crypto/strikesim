@@ -164,7 +164,7 @@ strikesim/
 
 | 階段 | 負責角色 | 分支 | 核心交付內容 |
 | :--- | :--- | :--- | :--- |
-| **Phase 0：基礎骨架、契約鎖定與派單** | **角色 A** | `main` | 初始化 Vite + React + TS + Vitest 專案與 `package-lock.json`、補齊 `AGENTS.md` 第 7 節、建立 `.github/workflows/deploy.yml`、鎖定 `src/shared/**`（型別、13 材質庫、引擎契約、存檔 Schema、4 預設範本）、建立 `HANDOFF.md`（`TODO`）並推上 `main` |
-| **Phase 1：物理引擎核心與科學測試** | **角色 B** | `backend/physics-core` | 依 `HANDOFF.md` 實作 `src/engine/**` 全模組（向量離散化、熱力耦合 MLS-MPM、EOS、Johnson-Cook、損傷、多體接觸、含能起爆、自適應 CFL、毫秒／微秒錄製與遙測），撰寫並通過 Vitest 真實物理測試，狀態改為 `READY_FOR_REVIEW` |
+| **Phase 0：基礎骨架、契約鎖定與派單** | **角色 A** | `main` | 初始化 Vite + React + TS + Vitest 專案與 `package-lock.json`（供 Codex Setup 執行 `npm ci` 預裝）、建立僅限 `main` 觸發之 `.github/workflows/deploy.yml`、鎖定 `src/shared/**`（型別、13 材質庫、引擎契約、存檔 Schema、4 預設範本）、建立 `HANDOFF.md`（`TODO`）並推上 `main` |
+| **Phase 1：物理引擎核心與科學測試** | **角色 B** | `backend/physics-core` | 依 `HANDOFF.md` 與零新增依賴原則實作 `src/engine/**` 全模組（向量離散化、熱力耦合 MLS-MPM、EOS、Johnson-Cook、損傷、多體接觸、含能起爆、自適應 CFL、毫秒／微秒錄製與遙測），離線通過 Vitest 真實物理測試，狀態改為 `READY_FOR_REVIEW` |
 | **Phase 2：審查合併＋完整前端 UI 與渲染器** | **角色 A** | `main` | 審查並自動合併 `backend/physics-core`、清理分支與重置 `HANDOFF.md` → 實作 Web Worker 串接、WebGL2 五視圖粒子渲染器、深色彈道實驗室 UI、向量幾何物件工坊、瞄準彈道預覽、時間軸與遙測圖表、本地庫與雙層 JSON 存檔 |
 | **Phase 3：實戰調校、驗證與上線** | **角色 A** | `main` | 以 4 個預設實驗範本實測調校物理參數與效能、執行完整測試與 Build、整理長期架構回寫 `PROGRESS.md`、刪除本臨時檔並推送 `main` 部署至 GitHub Pages |
