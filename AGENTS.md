@@ -173,17 +173,16 @@
 
 ## 7. 本專案專屬設定（依個別專案填寫）
 
-- **專案名稱與類型**：`StrikeSim` — 2D 高速／超高速撞擊與裝甲毀損連續介質物理模擬器（純前端互動式網頁應用）
+- **專案名稱與類型**：`StrikeSim` — 2D 連續介質力學、材料科學與航太／結構高速撞擊熱力學物理模擬器（純前端互動式網頁應用）
 - **技術棧與執行方式**：前端採 Vite + React + TypeScript + Web Worker + WebGL2（附 Canvas2D Fallback）；核心物理引擎位於 `src/engine/**`（純 TypeScript `Float64Array`/`Float32Array` 數值運算，零外部執行期依賴），共用契約與材質庫位於 `src/shared/**`，前端渲染與 UI 位於 `src/renderer/**`、`src/ui/**`、`src/worker/**`。
 - **部署模式與執行期限制**：GitHub Actions（僅於 `main` 分支 push 觸發）部署至 GitHub Pages 純靜態網站，無後端伺服器執行期，須相容子路徑（`base: './'`）；所有模擬運算均在瀏覽器 Web Worker 端執行。
 - **環境初始化指令（Codex Setup）**：`[ -f package-lock.json ] && npm ci || true`（Phase 0 建立並鎖定 `package.json` 與 `package-lock.json` 後，於 Codex 啟動聯網 Setup 階段自動安裝全套依賴；角色 B 開發全程遵守零新增依賴原則）。
-- **離線測試策略**：使用 `npm test`（`vitest run`）於無網路沙盒中離線執行真實物理與數值測試（能量／動量守恆、衝擊波生熱、相變潛熱、損傷斷裂、多體滑動接觸、含能起爆、向量光柵化與錄製遙測）；嚴禁跳過測項或對核心物理機制造假 Mock。本專案為純前端靜態應用，無外部資料庫、API 服務或必要 `.env` 密鑰。
+- **離線測試策略**：使用 `npm test`（`vitest run`）於無網路沙盒中離線執行真實物理與數值測試（動量／能量守恆、重力開關、衝擊波生熱、焓法熔化／汽化潛熱平台、脆性／延性損傷斷裂、多體滑動摩擦接觸、向量光柵化與雙模式錄製遙測）；嚴禁跳過測項或對核心物理機制造假 Mock。本專案為純前端靜態應用，無外部資料庫、API 服務或必要 `.env` 密鑰。
 - **常用驗證與執行指令**：
   - 開發預覽：`npm run dev`
   - 單元與物理測試：`npm test`（`vitest run`）
   - 型別檢查：`npm run typecheck`（`tsc --noEmit`）
   - 正式建置：`npm run build`
-  （將於 Phase 0 初始化專案骨架後啟用）
 - **介面與語言規範**：預設使用繁體中文（台灣用語）撰寫介面文字、文件與註解；物理計算全程採用真實 SI 國際單位（`m / kg / s / K / Pa / J`）。
 - **專案特定限制**：
   - 角色 B 允許修改範圍嚴格限定於 `src/engine/**` 與 `HANDOFF.md`，嚴禁修改 `src/shared/**`、`src/ui/**`、`src/renderer/**`、`src/worker/**`、`.github/**` 及根目錄建置設定檔。

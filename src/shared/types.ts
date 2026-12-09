@@ -1,6 +1,7 @@
 /**
  * StrikeSim 鎖定共用型別定義（角色 A 維護，角色 B 唯讀不可修改）
  *
+ * 定位：通用 2D 連續介質力學、材料科學與航太／結構高速撞擊熱力學模擬器。
  * 座標與單位約定：
  * - 全面採用 SI 國際單位：m、kg、s、K、Pa、J、rad。
  * - 2D 右手直角座標系：+X 向右，+Y 向上，正旋轉角為逆時針（CCW）。
@@ -25,28 +26,12 @@ export interface AABB {
 }
 
 export type MaterialCategory =
-  | 'armor_metal'
-  | 'penetrator'
+  | 'structural_metal'
+  | 'high_density_metal'
   | 'ceramic_brittle'
+  | 'geological'
   | 'cushion'
-  | 'energetic'
   | 'custom';
-
-/** 含能爆炸材料（HE / ERA）起爆與釋能參數（皆為 SI 單位） */
-export interface EnergeticSpec {
-  /** 衝擊起爆壓力門檻 P_det (Pa) */
-  detonationPressure: number;
-  /** 熱起爆溫度門檻 T_det (K) */
-  detonationTemp: number;
-  /** 單位質量化學釋能 Q_det (J/kg) */
-  specificEnergy: number;
-  /** 爆轟波速參考值 D_CJ (m/s) */
-  detonationVelocity: number;
-  /** 爆轟氣體產物絕熱指數 γ (> 1) */
-  gasGamma: number;
-  /** 反應燃燒釋能時間常數 (s) */
-  burnTime: number;
-}
 
 /** 完整連續介質熱力耦合材質定義（真實 SI 國際單位） */
 export interface MaterialDef {
@@ -74,8 +59,8 @@ export interface MaterialDef {
   strainRateCoeff: number;
   /** 熱軟化指數 m (> 0) */
   thermalSofteningExp: number;
-  /** 抗拉／背面崩落截斷強度 σ_spall (Pa) */
-  spallStrength: number;
+  /** 抗拉斷裂強度 σ_t (Pa) */
+  tensileStrength: number;
   /** 等效塑性斷裂應變 ε_f (> 0) */
   fractureStrain: number;
   /** 脆性指標 [0, 1]（0=高延展金屬，1=純脆性陶瓷／玻璃） */
@@ -108,9 +93,6 @@ export interface MaterialDef {
   latentHeatVaporization: number;
   /** 塑性功轉熱比例 Taylor-Quinney 係數 β [0, 1] */
   taylorQuinney: number;
-
-  /** 選配：含能炸藥參數（存在即代表具起爆特性） */
-  energetic?: EnergeticSpec;
 }
 
 export type ShapeOperation = 'add' | 'subtract';
@@ -153,15 +135,15 @@ export interface RegularPolygonShape extends ShapeBase {
   radius: number;
 }
 
-export interface OgiveWarheadShape extends ShapeBase {
-  kind: 'ogive_warhead';
-  /** 彈體全長（沿局部 +X 軸，單位 m） */
+export interface TaperedRodShape extends ShapeBase {
+  kind: 'tapered_rod';
+  /** 桿體全長（沿局部 +X 軸，單位 m） */
   length: number;
-  /** 彈體底部寬度（沿局部 Y 軸，單位 m） */
+  /** 桿體底部寬度（沿局部 Y 軸，單位 m） */
   diameter: number;
-  /** 彈尖錐段佔全長比例 [0.1, 0.9] */
+  /** 前端漸縮段佔全長比例 [0.05, 0.95] */
   noseRatio: number;
-  /** 彈尖鈍度 [0, 1]：0=尖錐(APFSDS)、0.5=標準弧形彈頭、1=半圓鈍頭 */
+  /** 前端曲面鈍度 [0, 1]：0=直線尖錐、0.5=流線曲面、1=半圓鈍頭 */
   bluntness: number;
 }
 
@@ -175,10 +157,10 @@ export type VectorShape =
   | RectShape
   | CircleShape
   | RegularPolygonShape
-  | OgiveWarheadShape
+  | TaperedRodShape
   | FreeformPolygonShape;
 
-export type BlueprintCategory = 'projectile' | 'armor' | 'structure' | 'custom';
+export type BlueprintCategory = 'impactor' | 'barrier' | 'structure' | 'custom';
 
 /** 單物件藍圖（由多個向量幾何元素組合而成） */
 export interface ObjectBlueprint {
@@ -191,9 +173,9 @@ export interface ObjectBlueprint {
   updatedAt?: string;
 }
 
-export type ObjectRole = 'projectile' | 'target' | 'neutral';
+export type ObjectRole = 'impactor' | 'target' | 'neutral';
 
-/** 靶體／結構固定支撐模式 */
+/** 結構／試件固定支撐模式 */
 export type AnchorMode = 'none' | 'edges' | 'bottom' | 'fixed_all';
 
 export type AimTarget =
@@ -215,7 +197,7 @@ export interface SceneObjectInstance {
   velocity: Vec2;
   /** 初始角速度 (rad/s, 逆時針) */
   angularVelocity: number;
-  /** 固定支撐模式（'edges' 夾持兩端可呈現裝甲彎曲與貫穿；'bottom' 固定底座；'fixed_all' 全固定） */
+  /** 固定支撐模式（'edges' 夾持兩端可呈現試件彎曲變形；'bottom' 固定底座；'fixed_all' 全固定） */
   anchorMode: AnchorMode;
   /** 瞄準時是否自動將物件 +X 軸對齊速度方向 */
   alignToVelocity: boolean;
@@ -279,25 +261,24 @@ export const ParticlePhase = {
   MELTING: 2,
   LIQUID: 3,
   VAPOR: 4,
-  DETONATED: 5,
 } as const;
 
 export type ParticlePhase = (typeof ParticlePhase)[keyof typeof ParticlePhase];
 
-export type BallisticOutcome =
-  | 'pending'
-  | 'penetrated'
-  | 'stopped'
-  | 'ricochet'
+export type ImpactKinematicState =
+  | 'approaching'
+  | 'interacting'
+  | 'rebounded'
+  | 'arrested'
+  | 'passed_through'
   | 'vaporized';
 
-/** 單幀彈道與熱力學遙測統計 */
+/** 單幀連續介質力學與熱力學遙測統計 */
 export interface TelemetrySnapshot {
   time: number;
   totalKineticEnergy: number;
   totalThermalEnergy: number;
   totalElasticEnergy: number;
-  totalChemicalEnergyReleased: number;
   totalMomentumX: number;
   totalMomentumY: number;
   maxTemperature: number;
@@ -307,16 +288,15 @@ export interface TelemetrySnapshot {
   meltedFraction: number;
   vaporizedFraction: number;
   damagedFraction: number;
-  detonatedCount: number;
-  projectileInitialSpeed: number;
-  projectileResidualSpeed: number;
-  projectileInitialKE: number;
-  projectileResidualKE: number;
-  energyAbsorptionRatio: number;
-  maxPenetrationDepth: number;
-  spallFragmentCount: number;
-  maxSpallSpeed: number;
-  outcome: BallisticOutcome;
+  impactorInitialSpeed: number;
+  impactorCurrentSpeed: number;
+  impactorInitialKE: number;
+  impactorCurrentKE: number;
+  energyTransferRatio: number;
+  maxDisplacementIntoTarget: number;
+  detachedTargetParticleCount: number;
+  deflectionAngleDeg: number;
+  impactState: ImpactKinematicState;
 }
 
 /** 緊湊型單幀粒子資料（支援 Web Worker Transferable 與時間軸錄製快取） */

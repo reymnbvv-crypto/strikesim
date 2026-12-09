@@ -10,7 +10,7 @@ import {
   computeImpactAngleDeg,
   computeInstanceWorldBounds,
   evaluateBlueprintAtPoint,
-  evalOgiveHalfWidth,
+  evalTaperedHalfWidth,
   parseObjectSaveFile,
   parseSceneSaveFile,
   resolveMaterials,
@@ -21,12 +21,13 @@ import {
   type ObjectBlueprint,
 } from '../index';
 
-describe('StrikeSim 共用材質庫 (13 種 SI 材質)', () => {
+describe('StrikeSim 共用工程材質庫 (13 種 SI 材質)', () => {
   it('內建 13 種材質且 ID 唯一、全部通過物理合理性檢核，相態常數可跨檔存取', () => {
     expect(BUILT_IN_MATERIALS).toHaveLength(13);
     expect(ParticlePhase.SOLID).toBe(0);
+    expect(ParticlePhase.MELTING).toBe(2);
+    expect(ParticlePhase.LIQUID).toBe(3);
     expect(ParticlePhase.VAPOR).toBe(4);
-    expect(ParticlePhase.DETONATED).toBe(5);
     const ids = new Set(BUILT_IN_MATERIALS.map((m) => m.id));
     expect(ids.size).toBe(13);
 
@@ -39,33 +40,34 @@ describe('StrikeSim 共用材質庫 (13 種 SI 材質)', () => {
     }
   });
 
-  it('包含含能爆炸材料 c4_explosive 且起爆參數有效', () => {
-    const c4 = BUILT_IN_MATERIALS.find((m) => m.id === 'c4_explosive');
-    expect(c4).toBeDefined();
-    expect(c4?.energetic).toBeDefined();
-    expect(c4?.energetic?.specificEnergy).toBeGreaterThan(1e6);
-    expect(c4?.energetic?.detonationPressure).toBeGreaterThan(1e8);
+  it('涵蓋結構金屬、航太鋁合金、工程陶瓷、花崗岩與低速緩衝材', () => {
+    const ids = new Set(BUILT_IN_MATERIALS.map((m) => m.id));
+    expect(ids.has('structural_steel')).toBe(true);
+    expect(ids.has('al_6061')).toBe(true);
+    expect(ids.has('sic_ceramic')).toBe(true);
+    expect(ids.has('granite_rock')).toBe(true);
+    expect(ids.has('rubber')).toBe(true);
+    expect(ids.has('crush_foam')).toBe(true);
   });
 });
 
 describe('向量幾何數學與瞄準工具', () => {
-  it('彈頭超橢圓曲線正確涵蓋尖錐、弧形與鈍頭', () => {
-    expect(evalOgiveHalfWidth(0, 0.05, 0)).toBeCloseTo(0.05, 10);
-    expect(evalOgiveHalfWidth(1, 0.05, 0)).toBe(0);
-    expect(evalOgiveHalfWidth(0.5, 0.05, 0)).toBeCloseTo(0.025, 10);
-    // 鈍頭（bluntness=1）在中點半徑顯著大於尖錐
-    expect(evalOgiveHalfWidth(0.5, 0.05, 1)).toBeGreaterThan(evalOgiveHalfWidth(0.5, 0.05, 0));
+  it('漸縮柱體超橢圓曲線正確涵蓋尖錐、流線曲面與鈍頭', () => {
+    expect(evalTaperedHalfWidth(0, 0.05, 0)).toBeCloseTo(0.05, 10);
+    expect(evalTaperedHalfWidth(1, 0.05, 0)).toBe(0);
+    expect(evalTaperedHalfWidth(0.5, 0.05, 0)).toBeCloseTo(0.025, 10);
+    expect(evalTaperedHalfWidth(0.5, 0.05, 1)).toBeGreaterThan(evalTaperedHalfWidth(0.5, 0.05, 0));
   });
 
   it('evaluateBlueprintAtPoint 正確處理圖層覆蓋與 subtract 布林挖空', () => {
     const bp: ObjectBlueprint = {
       id: 'bp_hollow',
-      name: '空腔裝甲塊',
+      name: '空腔複合塊',
       shapes: [
         {
           id: 'outer',
           kind: 'rect',
-          materialId: 'rha_steel',
+          materialId: 'structural_steel',
           operation: 'add',
           bonding: 'fused',
           x: 0,
@@ -78,7 +80,7 @@ describe('向量幾何數學與瞄準工具', () => {
         {
           id: 'cavity',
           kind: 'circle',
-          materialId: 'rha_steel',
+          materialId: 'structural_steel',
           operation: 'subtract',
           bonding: 'contact',
           x: 0,
@@ -104,13 +106,9 @@ describe('向量幾何數學與瞄準工具', () => {
       ],
     };
 
-    // 中心點由更高 zIndex 的陶瓷核心覆蓋
     expect(evaluateBlueprintAtPoint(0, 0, bp)?.id).toBe('core');
-    // 位於空腔環帶內應被挖空
     expect(evaluateBlueprintAtPoint(0.025, 0, bp)).toBeNull();
-    // 位於外殼鋼區應回傳 outer
     expect(evaluateBlueprintAtPoint(0.08, 0, bp)?.id).toBe('outer');
-    // 外部應回傳 null
     expect(evaluateBlueprintAtPoint(0.2, 0, bp)).toBeNull();
   });
 
@@ -119,7 +117,6 @@ describe('向量幾何數學與瞄準工具', () => {
     expect(aim.velocity.x).toBeCloseTo(600, 6);
     expect(aim.velocity.y).toBeCloseTo(800, 6);
 
-    // 垂直入射為 0°、60° 斜裝甲入射為 60°
     expect(computeImpactAngleDeg({ x: 1, y: 0 }, { x: -1, y: 0 })).toBeCloseTo(0, 6);
     expect(
       computeImpactAngleDeg({ x: 1, y: 0 }, { x: -Math.cos(Math.PI / 3), y: Math.sin(Math.PI / 3) }),
@@ -131,15 +128,15 @@ describe('雙層存檔序列化與預設場景完整性', () => {
   it('單物件存檔（含自訂材質）可完整往返解析並拒絕非法格式', () => {
     const customMat: MaterialDef = {
       ...BUILT_IN_MATERIALS[0],
-      id: 'custom_unobtanium',
-      name: '測試合金',
+      id: 'custom_alloy_test',
+      name: '自訂測試合金',
       category: 'custom',
       isBuiltIn: false,
       density: 12000,
     };
     const bp: ObjectBlueprint = {
       id: 'bp_custom_test',
-      name: '測試彈丸',
+      name: '測試幾何體',
       shapes: [
         {
           id: 's1',
@@ -182,7 +179,6 @@ describe('雙層存檔序列化與預設場景完整性', () => {
         const bp = BUILT_IN_BLUEPRINT_MAP.get(inst.blueprintId);
         expect(bp).toBeDefined();
         const b = computeInstanceWorldBounds(inst, bp!);
-        // 每個物件完整落於場地範圍內
         expect(b.minX).toBeGreaterThanOrEqual(0);
         expect(b.minY).toBeGreaterThanOrEqual(0);
         expect(b.maxX).toBeLessThanOrEqual(scene.domain.width);
@@ -190,7 +186,6 @@ describe('雙層存檔序列化與預設場景完整性', () => {
         return { label: inst.label, b };
       });
 
-      // 任意兩個物件初始包圍盒不可重疊
       for (let i = 0; i < boundsList.length; i++) {
         for (let j = i + 1; j < boundsList.length; j++) {
           const a = boundsList[i].b;

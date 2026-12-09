@@ -17,7 +17,7 @@ export function App() {
     >
       <header style={{ maxWidth: 960, margin: '0 auto 28px', borderBottom: '1px solid #1e293b', paddingBottom: 16 }}>
         <div style={{ fontSize: 12, letterSpacing: '0.12em', color: '#38bdf8', fontWeight: 700 }}>
-          STRIKESIM // BALLISTICS &amp; HYPERVELOCITY IMPACT LAB
+          STRIKESIM // CONTINUUM IMPACT &amp; THERMOMECHANICS LAB
         </div>
         <h1 style={{ margin: '6px 0 8px', fontSize: 28 }}>
           StrikeSim 2D 連續介質撞擊物理模擬器

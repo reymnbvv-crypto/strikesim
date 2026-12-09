@@ -1,20 +1,20 @@
 import { AMBIENT_TEMPERATURE_DEFAULT, type MaterialDef } from './types';
 
 /**
- * StrikeSim 第一版內建 13 種真實 SI 物理材質庫（角色 A 維護，角色 B 唯讀）
+ * StrikeSim 第一版內建 13 種真實 SI 工程與航太物理材質庫（角色 A 維護，角色 B 唯讀）
  *
- * 數值參考公開工程／彈道文獻（Johnson-Cook、LASL Shock Hugoniot、NIST 熱物理數據），
- * 並確保體積模數、聲速、熔沸點與潛熱在全速域（10 m/s ~ 150 km/s）下具備熱力學一致性。
+ * 數值參考公開材料科學與熱力學文獻（Johnson-Cook 本構參數、衝擊 Hugoniot 數據、NIST 熱物理表），
+ * 涵蓋結構金屬、高密度工業金屬、工程陶瓷與脆性材、地質岩石與低速緩衝材。
  */
 export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
-  // ==================== 1. 裝甲與結構金屬（4 種）====================
+  // ==================== 1. 結構與航太金屬（4 種）====================
   {
-    id: 'rha_steel',
-    name: '滾壓均質裝甲鋼 (RHA)',
-    category: 'armor_metal',
+    id: 'structural_steel',
+    name: '高強度結構合金鋼 (AISI 4340)',
+    category: 'structural_metal',
     color: '#64748b',
     isBuiltIn: true,
-    description: '坦克主裝甲標準基準材料，強度與延展性均衡。',
+    description: '工程結構與防護板基準材料，強度與延展性均衡。',
     density: 7850,
     youngsModulus: 210e9,
     poissonsRatio: 0.29,
@@ -23,7 +23,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     hardeningExponent: 0.26,
     strainRateCoeff: 0.014,
     thermalSofteningExp: 1.03,
-    spallStrength: 2.2e9,
+    tensileStrength: 2.2e9,
     fractureStrain: 0.85,
     brittleness: 0.15,
     frictionCoeff: 0.25,
@@ -40,12 +40,12 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     taylorQuinney: 0.9,
   },
   {
-    id: 'hha_steel',
-    name: '高硬度裝甲鋼 (HHA)',
-    category: 'armor_metal',
+    id: 'hardened_tool_steel',
+    name: '高硬度硬化工具鋼',
+    category: 'structural_metal',
     color: '#475569',
     isBuiltIn: true,
-    description: '硬度與降伏門檻高於 RHA，但韌性較低、高速受擊較易產生背面崩落破片。',
+    description: '降伏門檻與表面硬度高於一般結構鋼，但延展性較低、高載下較易脆性剝裂。',
     density: 7850,
     youngsModulus: 212e9,
     poissonsRatio: 0.29,
@@ -54,7 +54,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     hardeningExponent: 0.22,
     strainRateCoeff: 0.012,
     thermalSofteningExp: 1.0,
-    spallStrength: 1.6e9,
+    tensileStrength: 1.6e9,
     fractureStrain: 0.3,
     brittleness: 0.55,
     frictionCoeff: 0.22,
@@ -73,10 +73,10 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
   {
     id: 'al_6061',
     name: '航太鋁合金 (Al 6061-T6)',
-    category: 'armor_metal',
+    category: 'structural_metal',
     color: '#cbd5e1',
     isBuiltIn: true,
-    description: '輕量化裝甲與太空 Whipple 防盾主力，低熔點使極高速撞擊易迅速汽化。',
+    description: '航太艙體與太空船 Whipple 微隕石防盾主力材料，低熔點使超高速衝擊易迅速汽化。',
     density: 2700,
     youngsModulus: 69e9,
     poissonsRatio: 0.33,
@@ -85,7 +85,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     hardeningExponent: 0.42,
     strainRateCoeff: 0.002,
     thermalSofteningExp: 1.34,
-    spallStrength: 0.95e9,
+    tensileStrength: 0.95e9,
     fractureStrain: 0.55,
     brittleness: 0.2,
     frictionCoeff: 0.3,
@@ -103,11 +103,11 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
   },
   {
     id: 'ti_6al4v',
-    name: '鈦合金 (Ti-6Al-4V)',
-    category: 'armor_metal',
+    name: '航太鈦合金 (Ti-6Al-4V)',
+    category: 'structural_metal',
     color: '#94a3b8',
     isBuiltIn: true,
-    description: '高比強度、高熔點航太與輕量化耐溫裝甲材料。',
+    description: '高比強度、高熔點與低導熱係數，適合耐高溫輕量航太結構實驗。',
     density: 4430,
     youngsModulus: 114e9,
     poissonsRatio: 0.34,
@@ -116,7 +116,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     hardeningExponent: 0.93,
     strainRateCoeff: 0.014,
     thermalSofteningExp: 1.1,
-    spallStrength: 2.4e9,
+    tensileStrength: 2.4e9,
     fractureStrain: 0.45,
     brittleness: 0.28,
     frictionCoeff: 0.32,
@@ -133,14 +133,14 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     taylorQuinney: 0.9,
   },
 
-  // ==================== 2. 高密度穿甲彈芯（2 種）====================
+  // ==================== 2. 高密度與高延展工業金屬（2 種）====================
   {
     id: 'tungsten_alloy',
-    name: '鎢合金 (WHA)',
-    category: 'penetrator',
+    name: '工業鎢合金 (WHA)',
+    category: 'high_density_metal',
     color: '#f59e0b',
     isBuiltIn: true,
-    description: '極高密度（17,600 kg/m³）與超高熔點，現代 APFSDS 穿甲彈芯主力。',
+    description: '超高密度（17,600 kg/m³）與超高熔點（3,695 K），用於高動能密度實驗試棒與工業配重。',
     density: 17600,
     youngsModulus: 350e9,
     poissonsRatio: 0.28,
@@ -149,7 +149,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     hardeningExponent: 0.12,
     strainRateCoeff: 0.016,
     thermalSofteningExp: 1.0,
-    spallStrength: 2.6e9,
+    tensileStrength: 2.6e9,
     fractureStrain: 0.35,
     brittleness: 0.35,
     frictionCoeff: 0.2,
@@ -166,45 +166,45 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     taylorQuinney: 0.9,
   },
   {
-    id: 'depleted_uranium',
-    name: '貧鈾合金 (DU)',
-    category: 'penetrator',
-    color: '#84cc16',
+    id: 'copper_c110',
+    name: '工業純銅 (Copper C11000)',
+    category: 'high_density_metal',
+    color: '#ea580c',
     isBuiltIn: true,
-    description: '極高密度與低熱軟化門檻，高速貫穿時具絕熱剪切自銳效應。',
-    density: 19050,
-    youngsModulus: 175e9,
-    poissonsRatio: 0.23,
-    yieldStrength: 1079e6,
-    hardeningModulus: 1120e6,
-    hardeningExponent: 0.25,
-    strainRateCoeff: 0.007,
-    thermalSofteningExp: 0.72,
-    spallStrength: 1.8e9,
-    fractureStrain: 0.4,
-    brittleness: 0.3,
-    frictionCoeff: 0.22,
-    bulkSoundSpeed: 2487,
-    hugoniotSlope: 1.5,
-    gruneisenGamma: 2.0,
+    description: '高密度、高延展性與極高熱傳導率，Taylor 圓柱塑性撞擊與衝擊熔融經典基準材。',
+    density: 8960,
+    youngsModulus: 124e9,
+    poissonsRatio: 0.34,
+    yieldStrength: 90e6,
+    hardeningModulus: 292e6,
+    hardeningExponent: 0.31,
+    strainRateCoeff: 0.025,
+    thermalSofteningExp: 1.09,
+    tensileStrength: 1.2e9,
+    fractureStrain: 1.1,
+    brittleness: 0.08,
+    frictionCoeff: 0.28,
+    bulkSoundSpeed: 3940,
+    hugoniotSlope: 1.489,
+    gruneisenGamma: 2.02,
     vaporGamma: 1.4,
-    specificHeat: 117,
-    thermalConductivity: 27.5,
-    meltingPoint: 1405,
-    boilingPoint: 4404,
-    latentHeatFusion: 3.84e4,
-    latentHeatVaporization: 1.75e6,
-    taylorQuinney: 0.92,
+    specificHeat: 385,
+    thermalConductivity: 398,
+    meltingPoint: 1358,
+    boilingPoint: 2835,
+    latentHeatFusion: 2.05e5,
+    latentHeatVaporization: 4.73e6,
+    taylorQuinney: 0.9,
   },
 
-  // ==================== 3. 陶瓷、脆性與防崩落複合層（4 種）====================
+  // ==================== 3. 陶瓷、複合纖維與脆性材料（4 種）====================
   {
     id: 'sic_ceramic',
-    name: '碳化矽陶瓷 (SiC)',
+    name: '碳化矽工程陶瓷 (SiC)',
     category: 'ceramic_brittle',
     color: '#38bdf8',
     isBuiltIn: true,
-    description: '超高抗壓與硬度、低抗拉易脆裂，用於複合裝甲夾層磨耗與震碎彈芯。',
+    description: '超高抗壓與硬度、低抗拉易脆裂，用於複合結構吸能與耐磨夾層。',
     density: 3150,
     youngsModulus: 410e9,
     poissonsRatio: 0.16,
@@ -213,7 +213,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     hardeningExponent: 0.5,
     strainRateCoeff: 0.009,
     thermalSofteningExp: 1.0,
-    spallStrength: 0.35e9,
+    tensileStrength: 0.35e9,
     fractureStrain: 0.03,
     brittleness: 0.95,
     frictionCoeff: 0.35,
@@ -230,12 +230,12 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     taylorQuinney: 0.85,
   },
   {
-    id: 'kevlar',
-    name: '凱夫勒防彈纖維 (Kevlar)',
+    id: 'aramid_composite',
+    name: '芳綸複合纖維板 (Aramid)',
     category: 'ceramic_brittle',
     color: '#eab308',
     isBuiltIn: true,
-    description: '輕量、高抗拉韌性，適合裝甲內側作為防崩落內襯 (Spall Liner) 捕捉破片。',
+    description: '輕量且具超高抗拉韌性，常作為複合結構背層吸收衝擊能與承接碎裂層。',
     density: 1440,
     youngsModulus: 18e9,
     poissonsRatio: 0.34,
@@ -244,7 +244,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     hardeningExponent: 0.5,
     strainRateCoeff: 0.02,
     thermalSofteningExp: 1.0,
-    spallStrength: 1.8e9,
+    tensileStrength: 1.8e9,
     fractureStrain: 0.6,
     brittleness: 0.1,
     frictionCoeff: 0.4,
@@ -266,7 +266,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     category: 'ceramic_brittle',
     color: '#67e8f9',
     isBuiltIn: true,
-    description: '高抗壓、極低抗拉的經典脆性對照材，呈現明顯碎裂與破片飛散。',
+    description: '高抗壓、極低抗拉的經典脆性對照材，呈現明顯裂紋與碎塊分離。',
     density: 2500,
     youngsModulus: 70e9,
     poissonsRatio: 0.22,
@@ -275,7 +275,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     hardeningExponent: 1.0,
     strainRateCoeff: 0.005,
     thermalSofteningExp: 1.0,
-    spallStrength: 0.12e9,
+    tensileStrength: 0.12e9,
     fractureStrain: 0.015,
     brittleness: 0.98,
     frictionCoeff: 0.25,
@@ -293,11 +293,11 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
   },
   {
     id: 'concrete',
-    name: '高強混凝土',
+    name: '高強土木混凝土',
     category: 'ceramic_brittle',
     color: '#a8a29e',
     isBuiltIn: true,
-    description: '高抗壓、極低抗拉，用於碉堡工事與建築結構牆體靶材。',
+    description: '高抗壓、極低抗拉，用於建築牆體、橋墩與土木結構耐衝擊模擬。',
     density: 2400,
     youngsModulus: 35e9,
     poissonsRatio: 0.2,
@@ -306,7 +306,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     hardeningExponent: 0.5,
     strainRateCoeff: 0.015,
     thermalSofteningExp: 1.0,
-    spallStrength: 6e6,
+    tensileStrength: 6e6,
     fractureStrain: 0.025,
     brittleness: 0.92,
     frictionCoeff: 0.55,
@@ -323,14 +323,47 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     taylorQuinney: 0.8,
   },
 
-  // ==================== 4. 低速緩衝與吸能材料（2 種）====================
+  // ==================== 4. 地質與行星科學材料（1 種）====================
+  {
+    id: 'granite_rock',
+    name: '花崗岩／矽酸鹽岩石',
+    category: 'geological',
+    color: '#78716c',
+    isBuiltIn: true,
+    description: '行星科學與小天體超高速撞擊隕石坑模擬之典型地殼矽酸鹽岩材。',
+    density: 2680,
+    youngsModulus: 55e9,
+    poissonsRatio: 0.25,
+    yieldStrength: 160e6,
+    hardeningModulus: 40e6,
+    hardeningExponent: 0.5,
+    strainRateCoeff: 0.012,
+    thermalSofteningExp: 1.0,
+    tensileStrength: 15e6,
+    fractureStrain: 0.02,
+    brittleness: 0.94,
+    frictionCoeff: 0.6,
+    bulkSoundSpeed: 3700,
+    hugoniotSlope: 1.35,
+    gruneisenGamma: 0.9,
+    vaporGamma: 1.33,
+    specificHeat: 820,
+    thermalConductivity: 2.8,
+    meltingPoint: 1523,
+    boilingPoint: 3100,
+    latentHeatFusion: 4.0e5,
+    latentHeatVaporization: 1.05e7,
+    taylorQuinney: 0.85,
+  },
+
+  // ==================== 5. 低速緩衝與吸能材料（2 種）====================
   {
     id: 'rubber',
     name: '高彈性橡膠',
     category: 'cushion',
     color: '#334155',
     isBuiltIn: true,
-    description: '大彈性形變與高回彈，用於低速緩衝結構與 NERA 非爆炸反應裝甲夾層。',
+    description: '大彈性形變與高回彈，用於工業防撞緩衝墊與彈性減震夾層。',
     density: 1150,
     youngsModulus: 8e6,
     poissonsRatio: 0.44,
@@ -339,7 +372,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     hardeningExponent: 0.8,
     strainRateCoeff: 0.01,
     thermalSofteningExp: 1.0,
-    spallStrength: 18e6,
+    tensileStrength: 18e6,
     fractureStrain: 2.5,
     brittleness: 0.05,
     frictionCoeff: 0.7,
@@ -370,7 +403,7 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     hardeningExponent: 0.6,
     strainRateCoeff: 0.015,
     thermalSofteningExp: 1.0,
-    spallStrength: 1.2e6,
+    tensileStrength: 1.2e6,
     fractureStrain: 0.75,
     brittleness: 0.25,
     frictionCoeff: 0.5,
@@ -386,54 +419,13 @@ export const BUILT_IN_MATERIALS: readonly MaterialDef[] = [
     latentHeatVaporization: 2.2e6,
     taylorQuinney: 0.85,
   },
-
-  // ==================== 5. 含能爆炸材料（1 種，V1 首版內建）====================
-  {
-    id: 'c4_explosive',
-    name: '軍用高爆炸藥 (C-4/RDX)',
-    category: 'energetic',
-    color: '#ef4444',
-    isBuiltIn: true,
-    description: '受高壓衝擊或高溫觸發起爆並釋放化學能轉為高壓膨脹氣雲（ERA／HE 核心）。',
-    density: 1600,
-    youngsModulus: 4.5e9,
-    poissonsRatio: 0.35,
-    yieldStrength: 25e6,
-    hardeningModulus: 10e6,
-    hardeningExponent: 0.5,
-    strainRateCoeff: 0.01,
-    thermalSofteningExp: 1.0,
-    spallStrength: 12e6,
-    fractureStrain: 0.4,
-    brittleness: 0.2,
-    frictionCoeff: 0.35,
-    bulkSoundSpeed: 1770,
-    hugoniotSlope: 1.8,
-    gruneisenGamma: 0.9,
-    vaporGamma: 1.4,
-    specificHeat: 1250,
-    thermalConductivity: 0.25,
-    meltingPoint: 478,
-    boilingPoint: 650,
-    latentHeatFusion: 1.6e5,
-    latentHeatVaporization: 1.2e6,
-    taylorQuinney: 0.9,
-    energetic: {
-      detonationPressure: 1.5e9,
-      detonationTemp: 550,
-      specificEnergy: 5.8e6,
-      detonationVelocity: 8090,
-      gasGamma: 1.4,
-      burnTime: 2e-6,
-    },
-  },
 ];
 
 export const BUILT_IN_MATERIAL_MAP: ReadonlyMap<string, MaterialDef> = new Map(
   BUILT_IN_MATERIALS.map((m) => [m.id, m]),
 );
 
-/** 合併內建材質與自訂材質（自訂材質不可覆寫內建 ID，若同 ID 則以客製覆寫副檔為準） */
+/** 合併內建材質與自訂材質 */
 export function resolveMaterials(customMaterials: readonly MaterialDef[] = []): MaterialDef[] {
   const map = new Map<string, MaterialDef>();
   for (const m of BUILT_IN_MATERIALS) {
@@ -462,7 +454,7 @@ export function validateMaterialDef(mat: MaterialDef): string[] {
   }
   if (!(mat.hardeningExponent > 0)) errors.push(`${mat.id}: 硬化指數必須 > 0`);
   if (!(mat.thermalSofteningExp > 0)) errors.push(`${mat.id}: 熱軟化指數必須 > 0`);
-  if (!(mat.spallStrength >= 0)) errors.push(`${mat.id}: 崩落抗拉強度不可為負`);
+  if (!(mat.tensileStrength >= 0)) errors.push(`${mat.id}: 抗拉斷裂強度不可為負`);
   if (!(mat.fractureStrain > 0)) errors.push(`${mat.id}: 斷裂應變必須 > 0`);
   if (!(mat.brittleness >= 0 && mat.brittleness <= 1)) {
     errors.push(`${mat.id}: 脆性指標必須介於 [0, 1]`);
@@ -485,17 +477,6 @@ export function validateMaterialDef(mat: MaterialDef): string[] {
   }
   if (!(mat.taylorQuinney >= 0 && mat.taylorQuinney <= 1)) {
     errors.push(`${mat.id}: Taylor-Quinney 係數必須介於 [0, 1]`);
-  }
-  if (mat.energetic) {
-    const e = mat.energetic;
-    if (!(e.detonationPressure > 0)) errors.push(`${mat.id}: 起爆壓力門檻必須 > 0`);
-    if (!(e.detonationTemp > AMBIENT_TEMPERATURE_DEFAULT)) {
-      errors.push(`${mat.id}: 起爆溫度門檻必須高於室溫`);
-    }
-    if (!(e.specificEnergy > 0)) errors.push(`${mat.id}: 爆炸釋能必須 > 0`);
-    if (!(e.detonationVelocity > 0)) errors.push(`${mat.id}: 爆轟波速必須 > 0`);
-    if (!(e.gasGamma > 1)) errors.push(`${mat.id}: 爆轟氣體絕熱指數必須 > 1`);
-    if (!(e.burnTime > 0)) errors.push(`${mat.id}: 燃燒釋能時間必須 > 0`);
   }
   return errors;
 }

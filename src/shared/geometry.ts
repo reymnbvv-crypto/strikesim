@@ -38,13 +38,13 @@ export function worldToLocal(world: Vec2, position: Vec2, rotation: number): Vec
 }
 
 /**
- * 計算彈頭錐段（ogive_warhead）於正規化軸向位置 u ∈ [0, 1]（0=彈肩、1=彈尖）之半寬：
+ * 計算漸縮圓桿（tapered_rod）於正規化軸向位置 u ∈ [0, 1]（0=柱肩、1=前端頂點）之半寬：
  * 採用超橢圓曲線 r(u) = R * (1 - u^q)^(1/q)，q = 1 + clamp(bluntness, 0, 1)。
- * - bluntness = 0 -> 直線尖錐（APFSDS）
- * - bluntness = 0.5 -> 流線型弧形彈頭（Ogive）
+ * - bluntness = 0 -> 直線尖錐
+ * - bluntness = 0.5 -> 流線曲面
  * - bluntness = 1 -> 橢圓／半圓鈍頭
  */
-export function evalOgiveHalfWidth(u: number, halfDiameter: number, bluntness: number): number {
+export function evalTaperedHalfWidth(u: number, halfDiameter: number, bluntness: number): number {
   if (u <= 0) return halfDiameter;
   if (u >= 1) return 0;
   const q = 1 + clamp(bluntness, 0, 1);
@@ -96,7 +96,7 @@ export function isPointInShapeLocal(lx: number, ly: number, shape: VectorShape):
       const verts = getRegularPolygonVertices(shape.sides, shape.radius);
       return isPointInPolygon(lx, ly, verts);
     }
-    case 'ogive_warhead': {
+    case 'tapered_rod': {
       const halfLen = shape.length * 0.5;
       const halfDia = shape.diameter * 0.5;
       if (lx < -halfLen || lx > halfLen || Math.abs(ly) > halfDia) return false;
@@ -107,7 +107,7 @@ export function isPointInShapeLocal(lx: number, ly: number, shape: VectorShape):
         return Math.abs(ly) <= halfDia;
       }
       const u = (lx - shoulderX) / Math.max(noseLen, 1e-12);
-      const r = evalOgiveHalfWidth(u, halfDia, shape.bluntness);
+      const r = evalTaperedHalfWidth(u, halfDia, shape.bluntness);
       return Math.abs(ly) <= r;
     }
     case 'freeform':
@@ -177,7 +177,7 @@ export function getShapeOutlineVertices(shape: VectorShape, curveSegments = 28):
     case 'polygon':
       localVerts = getRegularPolygonVertices(shape.sides, shape.radius);
       break;
-    case 'ogive_warhead': {
+    case 'tapered_rod': {
       const halfLen = shape.length * 0.5;
       const halfDia = shape.diameter * 0.5;
       const noseRatio = clamp(shape.noseRatio, 0.05, 0.95);
@@ -185,23 +185,19 @@ export function getShapeOutlineVertices(shape: VectorShape, curveSegments = 28):
       const shoulderX = halfLen - noseLen;
       const steps = Math.max(8, Math.floor(curveSegments * 0.5));
       localVerts = [{ x: -halfLen, y: -halfDia }];
-      // 下緣至彈肩
       localVerts.push({ x: shoulderX, y: -halfDia });
-      // 下弧至彈尖
       for (let i = 1; i <= steps; i++) {
         const u = i / steps;
         const x = shoulderX + u * noseLen;
-        const r = evalOgiveHalfWidth(u, halfDia, shape.bluntness);
+        const r = evalTaperedHalfWidth(u, halfDia, shape.bluntness);
         localVerts.push({ x, y: -r });
       }
-      // 上弧由彈尖回彈肩
       for (let i = steps - 1; i >= 0; i--) {
         const u = i / steps;
         const x = shoulderX + u * noseLen;
-        const r = evalOgiveHalfWidth(u, halfDia, shape.bluntness);
+        const r = evalTaperedHalfWidth(u, halfDia, shape.bluntness);
         localVerts.push({ x, y: r });
       }
-      // 上緣回尾端
       localVerts.push({ x: -halfLen, y: halfDia });
       break;
     }
@@ -312,7 +308,7 @@ export function computeAimVelocity(
   return { velocity: { x: vx, y: vy }, angleRad: Math.atan2(vy, vx) };
 }
 
-/** 計算速度向量與裝甲表面法向量之間的入射夾角（0° = 正面垂直撞擊，90° = 掠過切線） */
+/** 計算速度向量與接觸表面法向量之間的入射夾角（0° = 正面垂直撞擊，90° = 掠過切線） */
 export function computeImpactAngleDeg(velocity: Vec2, surfaceNormal: Vec2): number {
   const vMag = Math.hypot(velocity.x, velocity.y);
   const nMag = Math.hypot(surfaceNormal.x, surfaceNormal.y);

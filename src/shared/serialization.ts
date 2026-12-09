@@ -82,7 +82,7 @@ export function validateVectorShape(shape: unknown, index: number): string[] {
         errors.push(`${prefix} radius 必須 > 0`);
       }
       break;
-    case 'ogive_warhead':
+    case 'tapered_rod':
       if (!isFiniteNumber(shape.length) || shape.length <= 0) {
         errors.push(`${prefix} length 必須 > 0`);
       }
@@ -136,7 +136,7 @@ function validateSceneObjectInstance(inst: unknown, index: number, blueprintIds:
     errors.push(`${prefix} 參照了不存在的藍圖 blueprintId="${String(inst.blueprintId)}"`);
   }
   if (typeof inst.label !== 'string') errors.push(`${prefix} 缺少 label`);
-  if (inst.role !== 'projectile' && inst.role !== 'target' && inst.role !== 'neutral') {
+  if (inst.role !== 'impactor' && inst.role !== 'target' && inst.role !== 'neutral') {
     errors.push(`${prefix} role 無效`);
   }
   validateVec2(inst.position, `${prefix}.position`, errors);
